@@ -11,7 +11,16 @@ import {
 } from '../calculations';
 import { formatCurrency, fromMinorUnits, toMinorUnits } from '../currency';
 import { calculateNextDueDate, getDateRangeForPreset } from '../dates';
-import { buildTransactionsCSV, validateBackupJSON } from '../storage';
+import { buildTransactionsCSV, migrateAppData, validateBackupJSON } from '../storage';
+import {
+  calculateAvailableCredit,
+  calculateCombinedBankBalance,
+  calculateCreditUtilization,
+  calculateInvestmentPerformance,
+  calculateNextEmiSplit,
+  generateAmortizationSchedule,
+  maskAccountNumber,
+} from '../financeModules';
 
 describe('Currency utilities (decimal-safe minor units)', () => {
   it('converts major units to integer minor units without float drift', () => {
@@ -160,5 +169,153 @@ describe('Backup validation & CSV export', () => {
     );
     expect(csv).toContain('"Dinner, Café"');
     expect(csv).toContain('150.50');
+  });
+});
+
+describe('Bank Accounts, Loans, Credit Cards & Investments', () => {
+  it('masks bank account numbers and sums active balances', () => {
+    expect(maskAccountNumber('123456789012')).toBe('****9012');
+    expect(
+      calculateCombinedBankBalance([
+        {
+          id: 'b1',
+          bankName: 'HDFC',
+          accountHolderName: 'Ashfeer',
+          accountType: 'savings',
+          nickname: 'Primary',
+          openingBalanceMinor: 100000,
+          currentBalanceMinor: 250000,
+          openingDate: '2026-01-01',
+          isActive: true,
+          createdAt: '',
+          updatedAt: '',
+        },
+        {
+          id: 'b2',
+          bankName: 'SBI',
+          accountHolderName: 'Ashfeer',
+          accountType: 'savings',
+          nickname: 'Inactive',
+          openingBalanceMinor: 50000,
+          currentBalanceMinor: 50000,
+          openingDate: '2026-01-01',
+          isActive: false,
+          createdAt: '',
+          updatedAt: '',
+        },
+      ])
+    ).toBe(250000);
+  });
+
+  it('splits EMI into principal and interest and generates amortization schedule', () => {
+    const split = calculateNextEmiSplit(10000000, 12, 111222, 'monthly', false);
+    expect(split.interestMinor).toBe(100000);
+    expect(split.principalMinor).toBe(11222);
+
+    const freeSplit = calculateNextEmiSplit(100000, 0, 25000, 'monthly', true);
+    expect(freeSplit.interestMinor).toBe(0);
+    expect(freeSplit.principalMinor).toBe(25000);
+
+    const schedule = generateAmortizationSchedule(
+      {
+        id: 'l1',
+        name: 'Test Loan',
+        lenderName: 'Bank',
+        loanType: 'interest-free',
+        originalPrincipalMinor: 100000,
+        outstandingPrincipalMinor: 100000,
+        interestRatePct: 0,
+        interestType: 'interest-free',
+        startDate: '2026-01-01',
+        tenureMonths: 4,
+        emiAmountMinor: 25000,
+        nextDueDate: '2026-02-01',
+        frequency: 'monthly',
+        status: 'active',
+        paidDueDates: [],
+        createdAt: '',
+        updatedAt: '',
+      },
+      12
+    );
+    expect(schedule).toHaveLength(4);
+    expect(schedule[3].closingBalanceMinor).toBe(0);
+  });
+
+  it('computes credit card available credit and utilization', () => {
+    const card = {
+      id: 'c1',
+      nickname: 'Regalia',
+      bankIssuer: 'HDFC',
+      network: 'Visa' as const,
+      lastFourDigits: '4321',
+      creditLimitMinor: 10000000,
+      currentOutstandingMinor: 2500000,
+      billingCycleDay: 15,
+      statementGenDay: 18,
+      paymentDueDate: '2026-12-05',
+      minimumDueMinor: 125000,
+      totalDueMinor: 2500000,
+      reminderLeadDays: 3,
+      isActive: true,
+      createdAt: '',
+      updatedAt: '',
+    };
+    expect(calculateAvailableCredit(card)).toBe(7500000);
+    expect(calculateCreditUtilization(card)).toBe(25);
+  });
+
+  it('computes cash-flow accurate investment returns', () => {
+    const perf = calculateInvestmentPerformance(
+      {
+        id: 'i1',
+        category: 'stocks',
+        name: 'TCS',
+        investedAmountMinor: 1000000,
+        currentValueMinor: 900000,
+        purchaseDate: '2026-01-01',
+        status: 'active',
+        createdAt: '',
+        updatedAt: '',
+      },
+      [
+        {
+          id: 'f1',
+          investmentId: 'i1',
+          type: 'contribution',
+          date: '2026-01-01',
+          amountMinor: 1000000,
+          createdAt: '',
+        },
+        {
+          id: 'f2',
+          investmentId: 'i1',
+          type: 'withdrawal',
+          date: '2026-06-01',
+          amountMinor: 250000,
+          createdAt: '',
+        },
+        {
+          id: 'f3',
+          investmentId: 'i1',
+          type: 'return',
+          date: '2026-07-01',
+          amountMinor: 50000,
+          createdAt: '',
+        },
+      ]
+    );
+    // (9000 + 2500 + 500) - 10000 = +2000 (+20%)
+    expect(perf.profitLossMinor).toBe(200000);
+    expect(perf.returnsPct).toBe(20);
+  });
+
+  it('migrates v1 data cleanly to v2', () => {
+    const migrated = migrateAppData({ version: 1, transactions: [] });
+    expect(migrated.version).toBe(2);
+    expect(migrated.bankAccounts).toEqual([]);
+    expect(migrated.loans).toEqual([]);
+    expect(migrated.creditCards).toEqual([]);
+    expect(migrated.investments).toEqual([]);
   });
 });

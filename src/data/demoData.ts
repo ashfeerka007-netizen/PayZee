@@ -255,6 +255,15 @@ export function createDemoAppData(): AppData {
     paymentMethods: DEFAULT_PAYMENT_METHODS,
     settings: DEFAULT_SETTINGS,
     reminderHistory: [],
+    bankAccounts: [],
+    bankTransactions: [],
+    loans: [],
+    loanPayments: [],
+    creditCards: [],
+    creditCardTransactions: [],
+    investments: [],
+    investmentCashFlows: [],
+    sips: [],
     isDemoMode: true,
   };
 }

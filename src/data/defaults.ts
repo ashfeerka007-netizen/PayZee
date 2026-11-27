@@ -6,7 +6,7 @@ import type {
   PaymentMethod,
 } from '../types/finance';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const DEFAULT_INCOME_CATEGORIES: IncomeCategory[] = [
   { id: 'inc-salary', name: 'Salary', icon: 'Briefcase', color: '#10b981', isActive: true, isDefault: true },
@@ -121,6 +121,15 @@ export function createInitialAppData(): AppData {
     paymentMethods: DEFAULT_PAYMENT_METHODS,
     settings: DEFAULT_SETTINGS,
     reminderHistory: [],
+    bankAccounts: [],
+    bankTransactions: [],
+    loans: [],
+    loanPayments: [],
+    creditCards: [],
+    creditCardTransactions: [],
+    investments: [],
+    investmentCashFlows: [],
+    sips: [],
     isDemoMode: false,
   };
 }

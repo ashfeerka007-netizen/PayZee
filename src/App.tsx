@@ -4,9 +4,13 @@ import { ToastContainer } from './components/ToastContainer';
 import { TransactionModal } from './components/TransactionModal';
 import { FinanceProvider } from './context/FinanceContext';
 import { BackupModule } from './modules/BackupModule';
+import { BankAccountsModule } from './modules/BankAccountsModule';
 import { BudgetModule } from './modules/BudgetModule';
 import { CategoriesModule } from './modules/CategoriesModule';
+import { CreditCardsModule } from './modules/CreditCardsModule';
 import { Dashboard } from './modules/Dashboard';
+import { InvestmentsModule } from './modules/InvestmentsModule';
+import { LoansModule } from './modules/LoansModule';
 import { PaymentMethodsModule } from './modules/PaymentMethodsModule';
 import { RecurringModule } from './modules/RecurringModule';
 import { ReportsModule } from './modules/ReportsModule';
@@ -48,6 +52,10 @@ function AppShell() {
         {activeTab === 'categories' && <CategoriesModule />}
         {activeTab === 'budget' && <BudgetModule />}
         {activeTab === 'recurring' && <RecurringModule />}
+        {activeTab === 'bank-accounts' && <BankAccountsModule />}
+        {activeTab === 'loans' && <LoansModule />}
+        {activeTab === 'credit-cards' && <CreditCardsModule />}
+        {activeTab === 'investments' && <InvestmentsModule />}
         {activeTab === 'reports' && <ReportsModule />}
         {activeTab === 'payment-methods' && <PaymentMethodsModule />}
         {activeTab === 'backup' && <BackupModule />}

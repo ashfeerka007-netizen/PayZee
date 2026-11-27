@@ -26,6 +26,8 @@ export function TransactionModal({
   const [categoryId, setCategoryId] = useState('');
   const [subcategoryName, setSubcategoryName] = useState('');
   const [paymentMethodId, setPaymentMethodId] = useState('');
+  const [bankAccountId, setBankAccountId] = useState('');
+  const [creditCardId, setCreditCardId] = useState('');
   const [description, setDescription] = useState('');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
@@ -44,6 +46,8 @@ export function TransactionModal({
       setCategoryId(editingTransaction.categoryId);
       setSubcategoryName(editingTransaction.subcategoryName || '');
       setPaymentMethodId(editingTransaction.paymentMethodId);
+      setBankAccountId(editingTransaction.bankAccountId || '');
+      setCreditCardId(editingTransaction.creditCardId || '');
       setDescription(editingTransaction.description);
       setNotes(editingTransaction.notes || '');
     } else {
@@ -55,6 +59,8 @@ export function TransactionModal({
       setCategoryId(defaultCat);
       setSubcategoryName('');
       setPaymentMethodId(activePaymentMethods[0]?.id || '');
+      setBankAccountId('');
+      setCreditCardId('');
       setDescription('');
       setNotes('');
     }
@@ -105,6 +111,8 @@ export function TransactionModal({
       categoryId,
       subcategoryName: type === 'expense' && subcategoryName ? subcategoryName : undefined,
       paymentMethodId,
+      bankAccountId: bankAccountId || undefined,
+      creditCardId: type === 'expense' && creditCardId ? creditCardId : undefined,
       description: description.trim(),
       notes: notes.trim() || undefined,
     };
@@ -251,6 +259,55 @@ export function TransactionModal({
               </select>
             </div>
           </div>
+
+          {(data.bankAccounts.some((a) => a.isActive) ||
+            (type === 'expense' && data.creditCards.some((c) => c.isActive))) && (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {data.bankAccounts.some((a) => a.isActive) && (
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Bank Account (Optional)
+                  </label>
+                  <select
+                    value={bankAccountId}
+                    onChange={(e) => setBankAccountId(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:focus:border-indigo-500"
+                  >
+                    <option value="">None</option>
+                    {data.bankAccounts
+                      .filter((a) => a.isActive)
+                      .map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.nickname} ({a.bankName})
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              )}
+
+              {type === 'expense' && data.creditCards.some((c) => c.isActive) && (
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Credit Card (Optional)
+                  </label>
+                  <select
+                    value={creditCardId}
+                    onChange={(e) => setCreditCardId(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:focus:border-indigo-500"
+                  >
+                    <option value="">None</option>
+                    {data.creditCards
+                      .filter((c) => c.isActive)
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.nickname} (••{c.lastFourDigits})
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              )}
+            </div>
+          )}
 
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">

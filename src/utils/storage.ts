@@ -60,6 +60,17 @@ export function migrateAppData(raw: unknown): AppData {
       },
     },
     reminderHistory: Array.isArray(obj.reminderHistory) ? obj.reminderHistory : [],
+    bankAccounts: Array.isArray(obj.bankAccounts) ? obj.bankAccounts : [],
+    bankTransactions: Array.isArray(obj.bankTransactions) ? obj.bankTransactions : [],
+    loans: Array.isArray(obj.loans) ? obj.loans : [],
+    loanPayments: Array.isArray(obj.loanPayments) ? obj.loanPayments : [],
+    creditCards: Array.isArray(obj.creditCards) ? obj.creditCards : [],
+    creditCardTransactions: Array.isArray(obj.creditCardTransactions)
+      ? obj.creditCardTransactions
+      : [],
+    investments: Array.isArray(obj.investments) ? obj.investments : [],
+    investmentCashFlows: Array.isArray(obj.investmentCashFlows) ? obj.investmentCashFlows : [],
+    sips: Array.isArray(obj.sips) ? obj.sips : [],
     isDemoMode: Boolean(obj.isDemoMode),
   };
 }
@@ -107,6 +118,10 @@ export interface BackupValidationResult {
     incomeCategoriesCount: number;
     expenseCategoriesCount: number;
     paymentMethodsCount: number;
+    bankAccountsCount: number;
+    loansCount: number;
+    creditCardsCount: number;
+    investmentsCount: number;
   };
 }
 
@@ -162,6 +177,10 @@ export function validateBackupJSON(jsonText: string): BackupValidationResult {
       incomeCategoriesCount: migrated.incomeCategories.length,
       expenseCategoriesCount: migrated.expenseCategories.length,
       paymentMethodsCount: migrated.paymentMethods.length,
+      bankAccountsCount: migrated.bankAccounts.length,
+      loansCount: migrated.loans.length,
+      creditCardsCount: migrated.creditCards.length,
+      investmentsCount: migrated.investments.length,
     },
   };
 }
