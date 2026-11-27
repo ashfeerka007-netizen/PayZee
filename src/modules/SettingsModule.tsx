@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Save, Sparkles } from 'lucide-react';
+import { RotateCcw, Save, Sparkles } from 'lucide-react';
+import { ConfirmModal } from '../components/ConfirmModal';
 import { useFinance } from '../context/FinanceContext';
 import type { DateFilterPreset, DateFormatOption, NavigationTab, ThemeMode } from '../types/finance';
 import { SUPPORTED_CURRENCIES } from '../utils/currency';
 
 export function SettingsModule({ onNavigate }: { onNavigate: (tab: NavigationTab) => void }) {
-  const { data, updateSettings, loadDemoData } = useFinance();
+  const { data, updateSettings, loadDemoData, clearAllData } = useFinance();
   const s = data.settings;
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   const [appName, setAppName] = useState(s.appName);
   const [currency, setCurrency] = useState(
@@ -245,6 +247,14 @@ export function SettingsModule({ onNavigate }: { onNavigate: (tab: NavigationTab
             <Sparkles className="h-3.5 w-3.5" />
             Load Sample Demo Data
           </button>
+          <button
+            type="button"
+            onClick={() => setConfirmResetOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Reset All Data
+          </button>
         </div>
       </div>
 
@@ -255,6 +265,19 @@ export function SettingsModule({ onNavigate }: { onNavigate: (tab: NavigationTab
         <Save className="h-4 w-4" />
         Save Settings
       </button>
+
+      <ConfirmModal
+        open={confirmResetOpen}
+        title="Reset All Application Data?"
+        description="This will permanently erase all transactions, budgets, bank accounts, loans, credit cards, investments, and custom settings from this browser and restore clean defaults."
+        confirmLabel="Yes, Reset Data"
+        danger
+        onCancel={() => setConfirmResetOpen(false)}
+        onConfirm={() => {
+          clearAllData();
+          setConfirmResetOpen(false);
+        }}
+      />
     </form>
   );
 }

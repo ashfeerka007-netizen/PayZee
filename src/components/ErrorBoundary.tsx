@@ -1,5 +1,6 @@
 import React from 'react';
-import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { AlertTriangle, RotateCcw, Trash2 } from 'lucide-react';
+import { localStorageAdapter } from '../utils/storage';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -46,6 +47,23 @@ export class ErrorBoundary extends React.Component<
               >
                 <RotateCcw className="h-4 w-4" />
                 Reload Page
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      'Reset all locally stored Expense Tracker data and reload? This cannot be undone.'
+                    )
+                  ) {
+                    localStorageAdapter.clear();
+                    window.location.reload();
+                  }
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300"
+              >
+                <Trash2 className="h-4 w-4" />
+                Reset Data
               </button>
             </div>
           </div>
