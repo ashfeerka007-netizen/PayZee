@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { ToastContainer } from './components/ToastContainer';
 import { TransactionModal } from './components/TransactionModal';
@@ -79,8 +80,10 @@ function AppShell() {
 
 export default function App() {
   return (
-    <FinanceProvider>
-      <AppShell />
-    </FinanceProvider>
+    <ErrorBoundary>
+      <FinanceProvider>
+        <AppShell />
+      </FinanceProvider>
+    </ErrorBoundary>
   );
 }
